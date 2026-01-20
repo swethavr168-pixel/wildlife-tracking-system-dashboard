@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireless Wildlife Tracking Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg-primary: #0f1419;
+            --color-bg-secondary: #1a1f2e;
+            --color-bg-tertiary: #252d3d;
+            --color-text-primary: #e8eef5;
+            --color-text-secondary: #a8b5c5;
+            --color-accent-primary: #10b981;
+            --color-accent-secondary: #06b6d4;
+            --color-accent-danger: #ef4444;
+            --color-accent-warning: #f59e0b;
+            --color-border: #3a4454;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border);
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+            width: 280px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: var(--color-accent-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--color-accent-primary);
+            color: #0f1419;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            padding: 24px;
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent-primary);
+            color: #0f1419;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .status-card {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-info h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .status-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .status-icon {
+            font-size: 32px;
+            opacity: 0.3;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--color-text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Map Container */
+        .map-container {
+            width: 100%;
+            height: 400px;
+            background-color: var(--color-bg-tertiary);
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .animal-marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .animal-marker:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .animal-marker.active {
+            width: 16px;
+            height: 16px;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        /* Animal List */
+        .animal-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .animal-item {
+            padding: 12px;
+            background-color: var(--color-bg-tertiary);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .animal-item:hover {
+            background-color: #3a4454;
+            border-color: var(--color-accent-secondary);
+        }
+
+        .animal-item.selected {
+            background-color: #3a4454;
+            border-color: var(--color-accent-primary);
+        }
+
+        .animal-info h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .animal-info p {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-active {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--color-accent-primary);
+        }
+
+        .badge-idle {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--color-accent-warning);
+        }
+
+        .badge-alert {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--color-accent-danger);
+        }
+
+        /* Health & Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            background-color: var(--color-bg-tertiary);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .stat-unit {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Activity Chart */
+        .activity-chart {
+            height: 200px;
+            background-color: var(--color-bg-tertiary);
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            padding: 12px;
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .bar {
+            flex: 1;
+            background-color: var(--color-accent-secondary);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bar:hover {
+            background-color: var(--color-accent-primary);
+        }
+
+        /* Alerts */
+        .alerts-panel {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--color-accent-warning);
+            background-color: var(--color-bg-tertiary);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .alert-item.danger {
+            border-left-color: var(--color-accent-danger);
+        }
+
+        .alert-item.success {
+            border-left-color: var(--color-accent-primary);
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-accent-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .header-controls {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">🦁 WildTrack</div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Main</div>
+                <div class="nav-item active" onclick="switchView('dashboard')">Dashboard</div>
+                <div class="nav-item" onclick="switchView('map')">Live Map</div>
+                <div class="nav-item" onclick="switchView('animals')">Animals</div>
+                <div class="nav-item" onclick="switchView('analytics')">Analytics</div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Management</div>
+                <div class="nav-item" onclick="switchView('alerts')">Alerts & Events</div>
+                <div class="nav-item" onclick="switchView('devices')">Devices</div>
+                <div class="nav-item" onclick="switchView('zones')">Geofences</div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Settings</div>
+                <div class="nav-item" onclick="switchView('reports')">Reports</div>
+                <div class="nav-item" onclick="switchView('settings')">Configuration</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-top">
+                    <h1 class="header-title">Wildlife Tracking System</h1>
+                    <div class="header-controls">
+                        <button class="btn btn-secondary" onclick="toggleRefresh()">
+                            <span id="refreshIcon">🔄</span> Auto-Refresh
+                        </button>
+                        <button class="btn btn-primary" onclick="showSettings()">⚙️ Settings</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Cards -->
+            <div class="status-bar">
+                <div class="status-card">
+                    <div class="status-info">
+                        <h3>Active Animals</h3>
+                        <div class="status-value" id="activeCount">12</div>
+                    </div>
+                    <div class="status-icon">🦌</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-info">
+                        <h3>Devices Online</h3>
+                        <div class="status-value" id="devicesOnline">11</div>
+                    </div>
+                    <div class="status-icon">📡</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-info">
+                        <h3>Active Alerts</h3>
+                        <div class="status-value" id="alertCount">2</div>
+                    </div>
+                    <div class="status-icon">⚠️</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-info">
+                        <h3>Avg Signal</h3>
+                        <div class="status-value" id="signalStrength">-68dBm</div>
+                    </div>
+                    <div class="status-icon">📶</div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard">
+                <!-- Live Map -->
+                <div class="card">
+                    <div class="card-title">
+                        Live Map
+                        <span style="font-size: 12px; font-weight: 400;">🌍</span>
+                    </div>
+                    <div class="map-container" id="liveMap">
+                        <svg width="100%" height="100%" style="position: absolute; inset: 0;">
+                            <defs>
+                                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#3a4454" stroke-width="0.5"/>
+                                </pattern>
+                            </defs>
+                            <rect width="100%" height="100%" fill="url(#grid)"/>
+                        </svg>
+                        <div id="markerContainer" style="position: absolute; width: 100%; height: 100%; inset: 0;"></div>
+                    </div>
+                </div>
+
+                <!-- Active Animals List -->
+                <div class="card">
+                    <div class="card-title">Tracked Animals</div>
+                    <div class="animal-list" id="animalList"></div>
+                </div>
+
+                <!-- Health & Vitals (Top) -->
+                <div class="card">
+                    <div class="card-title">Selected Animal Health</div>
+                    <div class="stats-grid" id="healthStats">
+                        <div class="stat-item">
+                            <div class="stat-label">Heart Rate</div>
+                            <div class="stat-value">78 <span class="stat-unit">bpm</span></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Temperature</div>
+                            <div class="stat-value">37.2 <span class="stat-unit">°C</span></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Activity</div>
+                            <div class="stat-value">High <span class="stat-unit"></span></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Battery</div>
+                            <div class="stat-value">87 <span class="stat-unit">%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Chart -->
+                <div class="card">
+                    <div class="card-title">24-Hour Activity Pattern</div>
+                    <div class="activity-chart" id="activityChart"></div>
+                </div>
+
+                <!-- Geofence Status -->
+                <div class="card">
+                    <div class="card-title">Geofence Status</div>
+                    <div style="display: grid; gap: 8px;">
+                        <div style="padding: 8px; background-color: var(--color-bg-tertiary); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                            <span>Protected Zone A</span>
+                            <span class="status-badge badge-active">Safe</span>
+                        </div>
+                        <div style="padding: 8px; background-color: var(--color-bg-tertiary); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                            <span>Water Reserve B</span>
+                            <span class="status-badge badge-active">Safe</span>
+                        </div>
+                        <div style="padding: 8px; background-color: var(--color-bg-tertiary); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                            <span>Forest Boundary C</span>
+                            <span class="status-badge badge-alert">Alert!</span>
+                        </div>
+                        <div style="padding: 8px; background-color: var(--color-bg-tertiary); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                            <span>Human Settlement Zone</span>
+                            <span class="status-badge badge-idle">Warning</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="card">
+                    <div class="card-title">Recent Alerts & Events</div>
+                    <div class="alerts-panel" id="alertsPanel">
+                        <div class="alert-item success">
+                            <strong>✓ Device Connected</strong><br/>
+                            Animal ID: LEO-003 successfully reconnected to network
+                            <div class="alert-time">5 minutes ago</div>
+                        </div>
+                        <div class="alert-item danger">
+                            <strong>⚠ Geofence Breach</strong><br/>
+                            Animal ID: SARA-007 entered restricted zone
+                            <div class="alert-time">12 minutes ago</div>
+                        </div>
+                        <div class="alert-item">
+                            <strong>📍 Location Update</strong><br/>
+                            12 animals updated their locations
+                            <div class="alert-time">2 minutes ago</div>
+                        </div>
+                        <div class="alert-item">
+                            <strong>🔋 Battery Low</strong><br/>
+                            Animal ID: MAYA-001 battery at 15%
+                            <div class="alert-time">18 minutes ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mock animal data
+        const animals = [
+            { id: 'LEO-001', name: 'Leo', species: 'Lion', status: 'active', x: 25, y: 30, temp: 37.2, hr: 78, activity: 'High', battery: 87 },
+            { id: 'SARA-002', name: 'Sara', species: 'Leopard', status: 'active', x: 65, y: 40, temp: 36.8, hr: 72, activity: 'Moderate', battery: 92 },
+            { id: 'MAYA-003', name: 'Maya', species: 'Elephant', status: 'active', x: 45, y: 60, temp: 37.5, hr: 65, activity: 'Low', battery: 94 },
+            { id: 'JACK-004', name: 'Jack', species: 'Zebra', status: 'active', x: 70, y: 20, temp: 37.0, hr: 85, activity: 'High', battery: 78 },
+            { id: 'KORA-005', name: 'Kora', species: 'Giraffe', status: 'idle', x: 30, y: 75, temp: 36.5, hr: 60, activity: 'Low', battery: 45 },
+            { id: 'BELLA-006', name: 'Bella', species: 'Rhino', status: 'active', x: 80, y: 50, temp: 37.1, hr: 70, activity: 'Moderate', battery: 89 },
+            { id: 'SIMBA-007', name: 'Simba', species: 'Lion', status: 'active', x: 20, y: 55, temp: 37.3, hr: 76, activity: 'High', battery: 91 },
+            { id: 'NALA-008', name: 'Nala', species: 'Lioness', status: 'active', x: 55, y: 15, temp: 36.9, hr: 74, activity: 'Moderate', battery: 85 },
+            { id: 'MUFASA-009', name: 'Mufasa', species: 'Lion', status: 'idle', x: 75, y: 70, temp: 37.4, hr: 68, activity: 'Low', battery: 52 },
+            { id: 'ZURI-010', name: 'Zuri', species: 'Zebra', status: 'active', x: 40, y: 35, temp: 37.0, hr: 82, activity: 'High', battery: 88 },
+            { id: 'AMARA-011', name: 'Amara', species: 'Antelope', status: 'active', x: 60, y: 65, temp: 36.7, hr: 88, activity: 'High', battery: 90 },
+            { id: 'KAVI-012', name: 'Kavi', species: 'Cheetah', status: 'idle', x: 85, y: 25, temp: 36.6, hr: 92, activity: 'High', battery: 32 }
+        ];
+
+        let selectedAnimal = animals[0];
+        let autoRefreshEnabled = true;
+
+        function initDashboard() {
+            renderAnimalList();
+            renderMarkers();
+            updateHealthStats();
+            generateActivityChart();
+            updateStatusCards();
+        }
+
+        function renderAnimalList() {
+            const list = document.getElementById('animalList');
+            list.innerHTML = animals.map(animal => `
+                <div class="animal-item ${animal === selectedAnimal ? 'selected' : ''}" onclick="selectAnimal('${animal.id}')">
+                    <div class="animal-info">
+                        <h4>${animal.name} (${animal.id})</h4>
+                        <p>${animal.species} • ${animal.x.toFixed(1)}, ${animal.y.toFixed(1)}</p>
+                    </div>
+                    <span class="status-badge ${animal.status === 'active' ? 'badge-active' : 'badge-idle'}">${animal.status}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderMarkers() {
+            const container = document.getElementById('markerContainer');
+            const map = document.getElementById('liveMap');
+            const rect = map.getBoundingClientRect();
+            
+            container.innerHTML = animals.map(animal => {
+                const x = (animal.x / 100) * rect.width;
+                const y = (animal.y / 100) * rect.height;
+                const color = animal.status === 'active' ? '#10b981' : '#f59e0b';
+                return `
+                    <div class="animal-marker ${animal === selectedAnimal ? 'active' : ''}" 
+                         style="left: ${x}px; top: ${y}px; background-color: ${color}; border-color: ${color};"
+                         onclick="selectAnimal('${animal.id}')"
+                         title="${animal.name}"></div>
+                `;
+            }).join('');
+        }
+
+        function selectAnimal(id) {
+            selectedAnimal = animals.find(a => a.id === id);
+            renderAnimalList();
+            renderMarkers();
+            updateHealthStats();
+            generateActivityChart();
+        }
+
+        function updateHealthStats() {
+            const stats = document.getElementById('healthStats');
+            stats.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">Heart Rate</div>
+                    <div class="stat-value">${selectedAnimal.hr} <span class="stat-unit">bpm</span></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Temperature</div>
+                    <div class="stat-value">${selectedAnimal.temp} <span class="stat-unit">°C</span></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Activity</div>
+                    <div class="stat-value">${selectedAnimal.activity} <span class="stat-unit"></span></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Battery</div>
+                    <div class="stat-value">${selectedAnimal.battery} <span class="stat-unit">%</span></div>
+                </div>
+            `;
+        }
+
+        function generateActivityChart() {
+            const chart = document.getElementById('activityChart');
+            const hours = 24;
+            let bars = '';
+            for (let i = 0; i < hours; i++) {
+                const height = Math.random() * 80 + 20;
+                bars += `<div class="bar" style="height: ${height}%;" title="Hour ${i}: ${Math.round(height)}% active"></div>`;
+            }
+            chart.innerHTML = bars;
+        }
+
+        function updateStatusCards() {
+            const activeCount = animals.filter(a => a.status === 'active').length;
+            const devicesOnline = activeCount;
+            
+            document.getElementById('activeCount').textContent = animals.length;
+            document.getElementById('devicesOnline').textContent = devicesOnline;
+            document.getElementById('alertCount').textContent = '2';
+            document.getElementById('signalStrength').textContent = '-68dBm';
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            console.log('Switched to view:', view);
+        }
+
+        function toggleRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const icon = document.getElementById('refreshIcon');
+            icon.style.animation = autoRefreshEnabled ? 'spin 2s linear infinite' : 'none';
+        }
+
+        function showSettings() {
+            alert('Settings panel - Configure tracking parameters, alerts, and device settings');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initDashboard);
+
+        // Simulate real-time updates
+        setInterval(() => {
+            if (autoRefreshEnabled) {
+                animals.forEach(animal => {
+                    animal.x = Math.max(0, Math.min(100, animal.x + (Math.random() - 0.5) * 5));
+                    animal.y = Math.max(0, Math.min(100, animal.y + (Math.random() - 0.5) * 5));
+                    animal.temp = 36.5 + Math.random() * 1.5;
+                    animal.hr = 60 + Math.random() * 40;
+                });
+                renderMarkers();
+                updateHealthStats();
+            }
+        }, 3000);
+
+        // Add CSS animation for spin
+        const style = document.createElement('style');
+        style.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
